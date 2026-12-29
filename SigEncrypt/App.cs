@@ -5,13 +5,12 @@ using SigEncrypt.Views;
 namespace SigEncrypt;
 
 /// <summary>
-/// 应用上下文：托盘、单实例、自动更新与主窗口装配都在这里完成。
-/// 关闭主窗口默认隐藏到托盘，只有托盘「退出」、菜单「退出」或更新器替换时才真正退出。
+/// 应用上下文：单实例、自动更新与主窗口装配都在这里完成。
+/// 关闭主窗口即退出程序，不驻留托盘。
 /// </summary>
 internal sealed class App : ApplicationContext
 {
     private SynchronizationContext _uiContext;
-    private TrayIconHost? _tray;
     private MainWindow? _mainWindow;
     private bool _exiting;
 
@@ -22,11 +21,6 @@ internal sealed class App : ApplicationContext
     {
         Current = this;
         _uiContext = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
-
-        _tray = new TrayIconHost("燧岚编码工具箱", AppIcon.LoadTrayIcon());
-        _tray.MainWindowRequested += ShowMainWindow;
-        _tray.UpdateRequested += () => _ = CheckUpdatesManuallyAsync();
-        _tray.ExitRequested += ExitApp;
 
         ShowMainWindow();
 
@@ -40,18 +34,18 @@ internal sealed class App : ApplicationContext
 
     #region 更新
 
-    /// <summary>更新/回滚重启后通过托盘气泡提示结果。</summary>
+    /// <summary>更新/回滚重启后提示结果。</summary>
     private void NotifyStartupHooks()
     {
         if (!string.IsNullOrEmpty(StartupHooks.UpdatedTo))
-            ShowBalloon("已更新", $"燧岚编码工具箱已更新到 v{StartupHooks.UpdatedTo}。");
+            ShowInfo("已更新", $"燧岚编码工具箱已更新到 v{StartupHooks.UpdatedTo}。");
         else if (!string.IsNullOrEmpty(StartupHooks.RolledBackFrom))
-            ShowBalloon(
+            ShowInfo(
                 "更新已回滚",
                 $"新版本 v{StartupHooks.RolledBackFrom} 启动失败，已回滚到 v{StartupHooks.RolledBackTo}。",
-                ToolTipIcon.Warning);
+                MessageBoxIcon.Warning);
         else if (StartupHooks.ManualRollback)
-            ShowBalloon("已回滚", "已恢复到上一版本。", ToolTipIcon.Warning);
+            ShowInfo("已回滚", "已恢复到上一版本。", MessageBoxIcon.Warning);
     }
 
     /// <summary>启动后延迟静默检查更新：有新版本才提示，已是最新或检查失败都不打扰。</summary>
@@ -71,14 +65,6 @@ internal sealed class App : ApplicationContext
         }
     }
 
-    private Task CheckUpdatesManuallyAsync()
-    {
-        if (_exiting)
-            return Task.CompletedTask;
-        Form? owner = _mainWindow is { Visible: true } ? _mainWindow : null;
-        return UpdateService.CheckAndApplyAsync(silent: false, owner);
-    }
-
     #endregion
 
     public void ShowMainWindow()
@@ -90,6 +76,7 @@ internal sealed class App : ApplicationContext
         {
             _mainWindow = new MainWindow();
             _mainWindow.ExitRequested += ExitApp;
+            _mainWindow.FormClosed += (_, _) => ExitApp();
         }
 
         try
@@ -102,11 +89,22 @@ internal sealed class App : ApplicationContext
         }
     }
 
-    private void ShowBalloon(string title, string message, ToolTipIcon icon = ToolTipIcon.Info)
+    private void ShowInfo(string title, string message, MessageBoxIcon icon = MessageBoxIcon.Information)
     {
         if (_exiting)
             return;
-        _tray?.ShowBalloon(title, message, icon);
+        try
+        {
+            Form? owner = _mainWindow is { Visible: true } ? _mainWindow : null;
+            if (owner is not null)
+                MessageBox.Show(owner, message, title, MessageBoxButtons.OK, icon);
+            else
+                MessageBox.Show(message, title, MessageBoxButtons.OK, icon);
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Write(ex, "ShowInfo");
+        }
     }
 
     /// <summary>请求主进程干净退出（供更新器替换 exe 前调用）。</summary>
@@ -130,13 +128,10 @@ internal sealed class App : ApplicationContext
             return;
         _exiting = true;
 
-        try { _tray?.Dispose(); } catch (Exception ex) { CrashLog.Write(ex, "ExitApp.Tray"); }
-        _tray = null;
         SingleInstance.Dispose();
 
         if (_mainWindow is not null)
         {
-            _mainWindow.AllowClose = true;
             try { _mainWindow.Close(); } catch { }
             try { _mainWindow.Dispose(); } catch { }
             _mainWindow = null;

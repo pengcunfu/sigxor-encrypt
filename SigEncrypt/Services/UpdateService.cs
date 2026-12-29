@@ -166,7 +166,7 @@ public sealed class UpdateService
     }
 
     /// <summary>
-    /// 共享的「检查 → 确认 → 下载 → 替换重启」流程，托盘菜单 / 帮助菜单 / 启动自动检查复用。
+    /// 共享的「检查 → 确认 → 下载 → 替换重启」流程，帮助菜单 / 启动自动检查复用。
     /// silent=true 时（启动自动检查）对「已最新 / 检查出错」静默，只在新版本时弹确认框。
     /// WinForms SynchronizationContext 保证 await 后续回到 UI 线程。
     /// </summary>

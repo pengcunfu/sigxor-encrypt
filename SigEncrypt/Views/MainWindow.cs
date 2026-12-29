@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Drawing;
 using System.Text.Json;
 using Microsoft.Web.WebView2.Core;
@@ -9,7 +8,7 @@ using SigEncrypt.Services;
 
 namespace SigEncrypt.Views;
 
-/// <summary>燧岚编码工具箱主窗口：WinForms 宿主 + 内嵌 WebView2 界面，关闭默认隐藏到托盘。</summary>
+/// <summary>燧岚编码工具箱主窗口：WinForms 宿主 + 内嵌 WebView2 界面，关闭即退出程序。</summary>
 public sealed class MainWindow : Form
 {
     private static readonly JsonSerializerOptions JsonOpts = new(JsonSerializerDefaults.Web);
@@ -33,22 +32,8 @@ public sealed class MainWindow : Form
         Controls.Add(_webView);
     }
 
-    /// <summary>用户点击关闭时触发（更新器替换或托盘退出走 AllowClose）。</summary>
+    /// <summary>菜单「退出」触发，由宿主执行干净退出。</summary>
     public event Action? ExitRequested;
-
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public bool AllowClose { get; set; }
-
-    protected override void OnFormClosing(FormClosingEventArgs e)
-    {
-        if (!AllowClose && e.CloseReason == CloseReason.UserClosing)
-        {
-            e.Cancel = true;
-            Hide();
-            return;
-        }
-        base.OnFormClosing(e);
-    }
 
     protected override async void OnShown(EventArgs e)
     {

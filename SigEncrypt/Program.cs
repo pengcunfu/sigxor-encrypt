@@ -10,7 +10,7 @@ internal static class Program
     private static void Main(string[] args)
     {
         // 更新/回滚助手模式：作为独立进程运行（旧 exe 的第二个实例），
-        // 不初始化界面、不创建托盘与窗口，也不抢单实例锁。
+        // 不初始化界面与窗口，也不抢单实例锁。
         if (args.Length > 0 && string.Equals(args[0], "--updater", StringComparison.OrdinalIgnoreCase))
         {
             Environment.Exit(Updater.Run(args.Skip(1).ToArray()));
