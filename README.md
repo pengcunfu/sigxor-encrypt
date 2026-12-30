@@ -1,6 +1,6 @@
-﻿# SigEncrypt
+﻿# SigxorEncrypt
 
-Windows 上的编码工具箱（显示名「燧岚编码工具箱」）：Base64 / URL / Hex / Unicode / HTML 编解码，AES-256-CBC 与 XOR 加解密，文本哈希与 Unix 时间转换。从燧岚工具箱（DevEnv）中独立出来的纯 .NET 桌面应用：WinForms 宿主 + 内嵌 WebView2 界面，不使用 WPF。
+Windows 上的编码工具箱（显示名「燧岚加密」）：Base64 / URL / Hex / Unicode / HTML 编解码，AES-256-CBC 与 XOR 加解密，文本哈希与 Unix 时间转换。从燧岚工具箱（DevEnv）中独立出来的纯 .NET 桌面应用：WinForms 宿主 + 内嵌 WebView2 界面，不使用 WPF。
 
 ## 特性
 
@@ -17,21 +17,21 @@ Windows 上的编码工具箱（显示名「燧岚编码工具箱」）：Base64
 
 | 目录 | 说明 |
 |------|------|
-| `SigEncrypt/` | WinForms + WebView2 宿主：主窗口、单实例、编解码纯函数、自动更新 |
-| `SigEncrypt/Web/` | 内嵌前端页面（HTML / CSS / JS） |
-| `SigEncrypt.Tests/` | xunit 单元测试（编解码 / 加解密 / 哈希 / 时间转换、更新清单解析） |
+| `SigxorEncrypt/` | WinForms + WebView2 宿主：主窗口、单实例、编解码纯函数、自动更新 |
+| `SigxorEncrypt/Web/` | 内嵌前端页面（HTML / CSS / JS） |
+| `SigxorEncrypt.Tests/` | xunit 单元测试（编解码 / 加解密 / 哈希 / 时间转换、更新清单解析） |
 | `installer/` | NSIS 安装包脚本 |
 | `scripts/` | 版本校验、递增、发布、NSIS 打包、停止进程与图标生成脚本 |
 | `design/` | 应用图标与设计说明 |
 
-数据目录：`文档\FNSoftware\SigEncrypt\`（`crash.log`）。
+数据目录：`文档\FNSoftware\SigxorEncrypt\`（`crash.log`）。首次启动会从旧目录 `文档\FNSoftware\SigEncrypt\` 只读导入历史日志，不改动也不删除旧目录。
 
 ## 安装
 
-从 [Releases](https://github.com/pengcunfu/sigencrypt/releases) 下载：
+从 [Releases](https://github.com/pengcunfu/sigxor-encrypt/releases) 下载：
 
-- **NSIS 安装包** `SigEncrypt-<版本>-win-x64-setup.exe`：双击安装，每用户安装无需管理员权限，创建开始菜单快捷方式与可选桌面快捷方式，并提供卸载程序。卸载不会删除 `文档\FNSoftware\SigEncrypt\` 中的用户数据。
-- **单文件版** `SigEncrypt-<版本>-win-x64.exe`：框架依赖单文件，下载后直接运行即可。
+- **NSIS 安装包** `SigxorEncrypt-<版本>-win-x64-setup.exe`：双击安装，每用户安装无需管理员权限，开始菜单目录 `SigxorEncrypt` 内创建「燧岚加密」一个启动快捷方式（不创建英文搜索别名与卸载快捷方式，卸载走 Windows「设置 > 应用」），桌面快捷方式为可选且默认不勾选。卸载不会删除 `文档\FNSoftware\SigxorEncrypt\` 中的用户数据。
+- **单文件版** `SigxorEncrypt-<版本>-win-x64.exe`：框架依赖单文件，下载后直接运行即可。
 
 两种方式都需要目标机器已安装 .NET 10 Desktop Runtime（x64）与 Microsoft Edge WebView2 Runtime（Windows 11 与新版 Edge 已自带）。
 
@@ -43,7 +43,7 @@ make build        # Release 编译整个解决方案
 make test         # 单元测试
 make verify       # 校验 VERSION / csproj / CHANGELOG 一致
 make publish      # 单文件发布 -> publish/win-x64/
-make installer    # 发布并用 NSIS 打安装包 -> publish/SigEncrypt-<版本>-win-x64-setup.exe
+make installer    # 发布并用 NSIS 打安装包 -> publish/SigxorEncrypt-<版本>-win-x64-setup.exe
 make bump-version # 递增补丁版本并同步 VERSION / csproj / CHANGELOG
 make clean        # 清理构建产物
 ```

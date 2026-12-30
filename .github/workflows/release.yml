@@ -1,6 +1,6 @@
 # GitHub Actions 发布流水线（.NET 单文件 exe + SHA256 校验）
 # 触发：推送 v*.*.* 标签自动构建、测试并发布 GitHub Release；workflow_dispatch 仅构建产物（不发 Release）。
-# 发版前请同步 VERSION / SigEncrypt/SigEncrypt.csproj / CHANGELOG.md，再推送 vX.Y.Z 标签。
+# 发版前请同步 VERSION / SigxorEncrypt/SigxorEncrypt.csproj / CHANGELOG.md，再推送 vX.Y.Z 标签。
 
 name: Release
 
@@ -17,10 +17,10 @@ on:
 
 env:
   DOTNET_VERSION: '10.0.x'
-  SOLUTION: 'SigEncrypt.slnx'
-  CSPROJ: 'SigEncrypt/SigEncrypt.csproj'
-  APP_ID: 'SigEncrypt'
-  PRODUCT_NAME: 'SigEncrypt'
+  SOLUTION: 'SigxorEncrypt.slnx'
+  CSPROJ: 'SigxorEncrypt/SigxorEncrypt.csproj'
+  APP_ID: 'SigxorEncrypt'
+  PRODUCT_NAME: 'SigxorEncrypt'
   RUNTIME: 'win-x64'
 
 concurrency:
@@ -75,7 +75,7 @@ jobs:
       - name: 运行单元测试
         shell: pwsh
         run: |
-          dotnet test SigEncrypt.Tests/SigEncrypt.Tests.csproj -c Release --nologo
+          dotnet test SigxorEncrypt.Tests/SigxorEncrypt.Tests.csproj -c Release --nologo
           if ($LASTEXITCODE -ne 0) { throw 'dotnet test 失败' }
 
       # 框架依赖单文件（不打包 .NET，体积小；目标机器需已安装 .NET 10 Desktop Runtime）
@@ -171,7 +171,7 @@ jobs:
           $lines = @(
             "## ${{ env.PRODUCT_NAME }} $v",
             "",
-            "Windows 编码工具箱（界面显示名「燧岚编码工具箱」）。两种下载方式均需要 .NET 10 Desktop Runtime（x64）。",
+            "Windows 编码工具箱（界面显示名「燧岚加密」）。两种下载方式均需要 .NET 10 Desktop Runtime（x64）。",
             "",
             "### 下载",
             "",

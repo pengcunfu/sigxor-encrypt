@@ -1,4 +1,4 @@
-# 递增 SigEncrypt 版本号，并同步 VERSION / SigEncrypt/SigEncrypt.csproj / CHANGELOG.md。
+# 递增 SigxorEncrypt 版本号，并同步 VERSION / SigxorEncrypt/SigxorEncrypt.csproj / CHANGELOG.md。
 # 用法:
 #   .\scripts\bump-version.ps1                  # 递增补丁版本 (0.1.0 -> 0.1.1)
 #   .\scripts\bump-version.ps1 -Part minor      # 递增次版本
@@ -19,7 +19,7 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 
 $versionPath = Join-Path $root 'VERSION'
-$csprojPath = Join-Path $root 'SigEncrypt\SigEncrypt.csproj'
+$csprojPath = Join-Path $root 'SigxorEncrypt\SigxorEncrypt.csproj'
 $changelogPath = Join-Path $root 'CHANGELOG.md'
 
 $current = ([System.IO.File]::ReadAllText($versionPath, [System.Text.Encoding]::UTF8)).Trim()

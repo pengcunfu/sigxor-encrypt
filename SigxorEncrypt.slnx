@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SigxorEncrypt/SigxorEncrypt.csproj" />
+  <Project Path="SigxorEncrypt.Tests/SigxorEncrypt.Tests.csproj" />
+</Solution>
